@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-10T19:06:27Z",
+ "generated": "2026-12-11T11:27:28Z",
  "source": "CarMall Champion 空氣芯商品頁之車種對照表",
  "category_url": "https://www.carmall.com.tw/categories/brandlist/champion",
  "stats": {
-  "products": 69,
-  "rows": 260,
+  "products": 72,
+  "rows": 280,
   "skipped": 0,
   "carried": 0
  },
@@ -274,6 +274,17 @@
    "position": "空氣芯"
   },
   {
+   "product_id": 74696974,
+   "title": "【Champion台灣代理】Suzuki GSX-S750 15-18空濾 Air Filter",
+   "url": "https://www.carmall.com.tw/products/champion-air-filter-suzuki-gsx-s750-15-18",
+   "sku": "CP-CAF2613",
+   "price": 1100.0,
+   "qty": 0,
+   "available": false,
+   "oe": "13780-44G00",
+   "position": "空氣芯"
+  },
+  {
    "product_id": 73417697,
    "title": "【Champion台灣代理】Suzuki GSX-R600 06-10空濾 Air Filter",
    "url": "https://www.carmall.com.tw/products/champion-air-filter-suzuki-gsx-r600-06-10",
@@ -337,6 +348,17 @@
    "qty": 2,
    "available": true,
    "oe": "13780-47H00、13780-47H10",
+   "position": "空氣芯"
+  },
+  {
+   "product_id": 74697065,
+   "title": "【Champion台灣代理】Suzuki GSX-R1000 17-20空濾 Air Filter",
+   "url": "https://www.carmall.com.tw/products/champion-air-filter-suzuki-gsx-r1000-17-20",
+   "sku": "CP-CAF2913",
+   "price": 1100.0,
+   "qty": 0,
+   "available": false,
+   "oe": null,
    "position": "空氣芯"
   },
   {
@@ -499,8 +521,8 @@
    "url": "https://www.carmall.com.tw/products/champion-air-filter-yamaha-mt-07-14",
    "sku": "CP-CAF3707",
    "price": 900.0,
-   "qty": 2,
-   "available": true,
+   "qty": 0,
+   "available": false,
    "oe": "1WS-14450-00",
    "position": "空氣芯"
   },
@@ -623,6 +645,17 @@
    "qty": 2,
    "available": true,
    "oe": "90106015000",
+   "position": "空氣芯"
+  },
+  {
+   "product_id": 74697326,
+   "title": "【Champion台灣代理】KTM 390車系 17-22空濾 Air Filter",
+   "url": "https://www.carmall.com.tw/products/champion-air-filter-ktm-390-17-22",
+   "sku": "CP-CAF5303",
+   "price": 650.0,
+   "qty": 0,
+   "available": false,
+   "oe": "93006015000",
    "position": "空氣芯"
   },
   {
@@ -1515,6 +1548,67 @@
    ]
   },
   {
+   "name": "HUSQVARNA",
+   "tw": "",
+   "models": [
+    {
+     "name": "125 SVARTPILEN",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2021-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "200 SVARTPILEN",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2020-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "250 SVARTPILEN",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2020-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "401 SVARTPILEN",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2018-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "401 VITPILEN",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2018-2022"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "KAWASAKI",
    "tw": "川崎",
    "models": [
@@ -1858,6 +1952,28 @@
      ]
     },
     {
+     "name": "125 DUKE ABS E4",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2017-2020"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "125 DUKE ABS E5",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2021-2022"
+       ]
+      }
+     ]
+    },
+    {
      "name": "125 DUKE/ABS",
      "fits": [
       {
@@ -1920,6 +2036,12 @@
        "years": [
         "2012-2019"
        ]
+      },
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2020-"
+       ]
       }
      ]
     },
@@ -1942,6 +2064,12 @@
        "years": [
         "2015-2020"
        ]
+      },
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2017-2020"
+       ]
       }
      ]
     },
@@ -1952,6 +2080,17 @@
        "sku": "CP-CAF5302",
        "years": [
         "2018-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "390 ADVENTURE",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2020-"
        ]
       }
      ]
@@ -1968,12 +2107,62 @@
      ]
     },
     {
+     "name": "390 DUKE ABS E4",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2017-2020"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "390 DUKE ABS E5",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2021-2022"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "390 R2R CHINA",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2020-2021"
+       ]
+      }
+     ]
+    },
+    {
      "name": "390 RC",
      "fits": [
       {
        "sku": "CP-CAF5302",
        "years": [
         "2014-2021"
+       ]
+      },
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2022-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "390 RC R2R",
+     "fits": [
+      {
+       "sku": "CP-CAF5303",
+       "years": [
+        "2022-"
        ]
       }
      ]
@@ -2173,6 +2362,28 @@
      ]
     },
     {
+     "name": "GSR 600",
+     "fits": [
+      {
+       "sku": "CP-CAF2613",
+       "years": [
+        "2006-2010"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "GSR 750",
+     "fits": [
+      {
+       "sku": "CP-CAF2613",
+       "years": [
+        "2011-2016"
+       ]
+      }
+     ]
+    },
+    {
      "name": "GSX 1250 FA",
      "fits": [
       {
@@ -2218,12 +2429,34 @@
      ]
     },
     {
+     "name": "GSX-R 1000 A ABS",
+     "fits": [
+      {
+       "sku": "CP-CAF2913",
+       "years": [
+        "2017-2020"
+       ]
+      }
+     ]
+    },
+    {
      "name": "GSX-R 1000 CONCEPT",
      "fits": [
       {
        "sku": "CP-CAF2912",
        "years": [
         "2016-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "GSX-R 1000 R",
+     "fits": [
+      {
+       "sku": "CP-CAF2913",
+       "years": [
+        "2017-2018"
        ]
       }
      ]
@@ -2329,6 +2562,17 @@
        "sku": "CP-CAF2106",
        "years": [
         "2017-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "GSX-S 750",
+     "fits": [
+      {
+       "sku": "CP-CAF2613",
+       "years": [
+        "2015-2018"
        ]
       }
      ]
