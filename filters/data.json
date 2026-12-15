@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-14T20:16:00Z",
+ "generated": "2026-12-15T15:58:00Z",
  "source": "CarMall Champion 空氣芯商品頁之車種對照表",
  "category_url": "https://www.carmall.com.tw/categories/brandlist/champion",
  "stats": {
-  "products": 72,
-  "rows": 280,
+  "products": 76,
+  "rows": 292,
   "skipped": 0,
   "carried": 0
  },
@@ -18,6 +18,17 @@
    "qty": 5,
    "available": true,
    "oe": "17211-MGZ-D00",
+   "position": "空氣芯"
+  },
+  {
+   "product_id": 74857172,
+   "title": "【Champion台灣代理】Honda CBR500R 19-空濾 Air Filter",
+   "url": "https://www.carmall.com.tw/products/champion-air-filter-honda-cbr500r-19",
+   "sku": "CP-CAF0509",
+   "price": 1250.0,
+   "qty": 0,
+   "available": false,
+   "oe": "17211-MKP-J00",
    "position": "空氣芯"
   },
   {
@@ -43,6 +54,17 @@
    "position": "空氣芯"
   },
   {
+   "product_id": 74858008,
+   "title": "【Champion台灣代理】Honda CB650R 19-23空濾 Air Filter",
+   "url": "https://www.carmall.com.tw/products/champion-air-filter-honda-cbr500r-20261215133017",
+   "sku": "CP-CAF0623",
+   "price": 1100.0,
+   "qty": 0,
+   "available": false,
+   "oe": "17210-MKN-D50",
+   "position": "空氣芯"
+  },
+  {
    "product_id": 73491167,
    "title": "【Champion台灣代理】Honda NC700/750 12-21空濾 Air Filter",
    "url": "https://www.carmall.com.tw/products/champion-air-filter-honda-nc700750-12-21",
@@ -59,7 +81,7 @@
    "url": "https://www.carmall.com.tw/products/champion-air-filter-honda-xadv-17-18",
    "sku": "CP-CAF0716",
    "price": 1000.0,
-   "qty": 5,
+   "qty": 4,
    "available": true,
    "oe": null,
    "position": "空氣芯"
@@ -120,6 +142,17 @@
    "position": "空氣芯"
   },
   {
+   "product_id": 74855380,
+   "title": "【Champion台灣代理】Kawasaki Ninja400 18-空濾 Air Filter",
+   "url": "https://www.carmall.com.tw/products/champion-air-filter-kawasaki-ninja400-18",
+   "sku": "CP-CAF1406",
+   "price": 1100.0,
+   "qty": 0,
+   "available": false,
+   "oe": null,
+   "position": "空氣芯"
+  },
+  {
    "product_id": 73485368,
    "title": "【Champion台灣代理】Kawasaki ER6 12-16空濾 Air Filter",
    "url": "https://www.carmall.com.tw/products/champion-air-filter-kawasaki-er6-12-16",
@@ -139,6 +172,17 @@
    "qty": 14,
    "available": true,
    "oe": "11013-0036",
+   "position": "空氣芯"
+  },
+  {
+   "product_id": 74855686,
+   "title": "【Champion台灣代理】Kawasaki Ninja650 17-18空濾 Air Filter",
+   "url": "https://www.carmall.com.tw/products/champion-air-filter-kawasaki-ninja650-17-18",
+   "sku": "CP-CAF1610",
+   "price": 900.0,
+   "qty": 0,
+   "available": false,
+   "oe": "11013-0745",
    "position": "空氣芯"
   },
   {
@@ -1319,6 +1363,12 @@
        "years": [
         "2013-2018"
        ]
+      },
+      {
+       "sku": "CP-CAF0509",
+       "years": [
+        "2019-"
+       ]
       }
      ]
     },
@@ -1330,6 +1380,12 @@
        "years": [
         "2013-2018"
        ]
+      },
+      {
+       "sku": "CP-CAF0509",
+       "years": [
+        "2019-"
+       ]
       }
      ]
     },
@@ -1340,6 +1396,28 @@
        "sku": "CP-CAF0622",
        "years": [
         "2014-2016"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "CB 650 R/RA",
+     "fits": [
+      {
+       "sku": "CP-CAF0623",
+       "years": [
+        "2019-2023"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "CB 650 R/RA NEO SPORT CAFE",
+     "fits": [
+      {
+       "sku": "CP-CAF0623",
+       "years": [
+        "2019-2023"
        ]
       }
      ]
@@ -1390,6 +1468,12 @@
        "sku": "CP-CAF0508",
        "years": [
         "2013-2018"
+       ]
+      },
+      {
+       "sku": "CP-CAF0509",
+       "years": [
+        "2019-2020"
        ]
       }
      ]
@@ -1657,6 +1741,28 @@
      ]
     },
     {
+     "name": "NINJA 400 G",
+     "fits": [
+      {
+       "sku": "CP-CAF1406",
+       "years": [
+        "2018-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "NINJA 400 G KRT",
+     "fits": [
+      {
+       "sku": "CP-CAF1406",
+       "years": [
+        "2018-2020"
+       ]
+      }
+     ]
+    },
+    {
      "name": "NINJA 600 ZX-6R",
      "fits": [
       {
@@ -1686,6 +1792,17 @@
        "years": [
         "2017-2018",
         "2019-2020"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "NINJA 650",
+     "fits": [
+      {
+       "sku": "CP-CAF1610",
+       "years": [
+        "2017-2018"
        ]
       }
      ]
@@ -1731,6 +1848,17 @@
      ]
     },
     {
+     "name": "VERSYS 650",
+     "fits": [
+      {
+       "sku": "CP-CAF1610",
+       "years": [
+        "2015-2018"
+       ]
+      }
+     ]
+    },
+    {
      "name": "VN 900 CLASSIC",
      "fits": [
       {
@@ -1764,6 +1892,17 @@
      ]
     },
     {
+     "name": "VULCAN S",
+     "fits": [
+      {
+       "sku": "CP-CAF1610",
+       "years": [
+        "2015-2018"
+       ]
+      }
+     ]
+    },
+    {
      "name": "Z 1000",
      "fits": [
       {
@@ -1792,6 +1931,17 @@
        "sku": "CP-CAF1920",
        "years": [
         "2014-"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Z 650",
+     "fits": [
+      {
+       "sku": "CP-CAF1610",
+       "years": [
+        "2017-2018"
        ]
       }
      ]
