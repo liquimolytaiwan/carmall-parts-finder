@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T01:54:36Z",
+ "generated": "2026-12-18T10:14:47Z",
  "source": "CarMall Champion 空氣芯商品頁之車種對照表",
  "category_url": "https://www.carmall.com.tw/categories/brandlist/champion",
  "stats": {
@@ -279,7 +279,7 @@
    "url": "https://www.carmall.com.tw/products/champion-air-filter-suzuki-gsx-r125",
    "sku": "CP-CAF2106",
    "price": 550.0,
-   "qty": 10,
+   "qty": 9,
    "available": true,
    "oe": null,
    "position": "空氣芯"
@@ -422,7 +422,7 @@
    "url": "https://www.carmall.com.tw/products/champion-air-filter-yamaha-123",
    "sku": "CP-CAF3107",
    "price": 400.0,
-   "qty": 5,
+   "qty": 4,
    "available": true,
    "oe": "5TY-E4450-00、5TY-E4451-00",
    "position": "空氣芯"
@@ -587,7 +587,7 @@
    "url": "https://www.carmall.com.tw/products/champion-air-filter-yamaha-fz1fz8",
    "sku": "CP-CAF3917",
    "price": 900.0,
-   "qty": 5,
+   "qty": 4,
    "available": true,
    "oe": "2D1-14451-00",
    "position": "空氣芯"
