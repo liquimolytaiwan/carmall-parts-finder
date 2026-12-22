@@ -9,6 +9,11 @@ Exit codes (the scheduled workflow reads these):
     0  published, nothing to look at
     1  refused to publish: a fetch failed, or the result shrank too much to trust.
        The previous data.json is left untouched.
+    4  CarMall could not be reached (connection reset/timeout/5xx after the shared retry
+       budget, see carmall.get): the previous data.json is kept byte-for-byte and a
+       ::warning:: is printed. Not a failure by itself — the workflow's last step goes red
+       only once the kept data is older than freshness.STALE_MAX_HOURS. With no previous
+       data.json to keep, this is a 1 instead.
     3  published, but some products/rows had problems (listed in the log). A product whose
        table can't be read keeps its vehicles from the previous build ("CARRIED"); only a
        brand-new product with no previous data is left out. The workflow commits the data
@@ -26,6 +31,7 @@ from typing import Callable
 
 import brand_names
 import carmall
+import freshness
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -65,6 +71,22 @@ def year_sort_key(years: str) -> tuple:
     return (a, b, years or "")
 
 
+def refuse_if_problems(report: list[str], e: carmall.Unreachable) -> None:
+    """Called when CarMall drops mid-build. If a product page already answered wrongly
+    (a PROBLEM line), that needs a human: refuse (exit 1, report kept) instead of letting
+    the dropped connection turn it into a quiet "kept the old data". Else re-raise."""
+    if any(line.startswith("PROBLEM") for line in report):
+        report.append(f"REFUSE  連線中斷前已有商品頁出錯（見上面 PROBLEM）；保留上一版資料：{e}")
+        raise BuildRefused(report) from e
+    raise e
+
+
+class BuildRefused(Exception):
+    def __init__(self, report: list[str]):
+        super().__init__("refused")
+        self.report = report
+
+
 def build(spec: Spec, fetch=carmall.get, previous: dict | None = None):
     """-> (data or None, exit code, report lines). Raises carmall.FetchError on fetch failure."""
     report: list[str] = []
@@ -87,7 +109,10 @@ def build(spec: Spec, fetch=carmall.get, previous: dict | None = None):
                         (b["name"], m["name"], y, tuple(f.get("notes", []))))
 
     for s in sorted(summaries, key=lambda x: x["id"]):
-        detail = carmall.product_detail(s, fetch=fetch)
+        try:
+            detail = carmall.product_detail(s, fetch=fetch)
+        except carmall.Unreachable as e:
+            refuse_if_problems(report, e)
         title = carmall.clean_title(detail.get("title") or "")
         parsed = spec.parse(detail, title)
         problems, notices, rows = list(parsed.problems), list(parsed.notices), list(parsed.rows)
@@ -168,14 +193,47 @@ def build(spec: Spec, fetch=carmall.get, previous: dict | None = None):
     return data, (3 if skipped or carried or any(l.startswith("PROBLEM") for l in report) else 0), report
 
 
-def main(spec: Spec) -> int:
-    out = os.path.join(ROOT, spec.out)
+UNREACHABLE = 4
+
+
+def gh_summary(text: str) -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text + "\n")
+
+
+def keep_previous(out_rel: str, previous: dict | None, reason: str) -> int:
+    """CarMall unreachable: leave data.json untouched and say so loudly."""
+    if previous is None:
+        print(f"REFUSE  連不上 CarMall，也沒有上一版 {out_rel} 可沿用：{reason}", file=sys.stderr)
+        return 1
+    finder = out_rel.split("/")[0]
+    label = freshness.LABELS.get(finder, finder)
+    a = freshness.age(previous)
+    age_txt = f"{a['hours']:.0f} 小時前" if a["hours"] is not None else "時間不明"
+    print(f"STALE   CarMall unreachable: {reason}")
+    print(f"::warning title={label}價格庫存這次沒更新::連不上 CarMall，{label}查詢器沿用上一次的資料"
+          f"（{a['when']}，{age_txt}）。")
+    gh_summary(f"### ⚠️ {label}價格庫存這次沒更新\n連不上 CarMall，沿用 {a['when']} 的資料（{age_txt}）。\n\n"
+               f"原因：`{reason}`")
+    return UNREACHABLE
+
+
+def run(out_rel: str, build_fn: Callable[[dict | None], tuple]) -> int:
+    """Build one finder and publish its data.json under the exit-code rules above.
+    build_fn(previous) -> (data or None, exit code, report lines)."""
+    out = os.path.join(ROOT, out_rel)
     previous = None
     if os.path.exists(out):
         with open(out, encoding="utf-8") as f:
             previous = json.load(f)
     try:
-        data, code, report = build(spec, previous=previous)
+        data, code, report = build_fn(previous)
+    except BuildRefused as e:
+        data, code, report = None, 1, e.report
+    except carmall.Unreachable as e:
+        return keep_previous(out_rel, previous, str(e))
     except carmall.FetchError as e:
         print(f"REFUSE  抓取失敗，保留上一版資料：{e}", file=sys.stderr)
         return 1
@@ -190,5 +248,9 @@ def main(spec: Spec) -> int:
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
         os.replace(tmp, out)
-        print(f"wrote {spec.out}")
+        print(f"wrote {out_rel}")
     return code
+
+
+def main(spec: Spec) -> int:
+    return run(spec.out, lambda previous: build(spec, previous=previous))
