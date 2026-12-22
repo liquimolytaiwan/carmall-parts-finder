@@ -233,6 +233,11 @@ def run(out_rel: str, build_fn: Callable[[dict | None], tuple]) -> int:
     except BuildRefused as e:
         data, code, report = None, 1, e.report
     except carmall.Unreachable as e:
+        if os.environ.get("CARMALL_NO_FALLBACK") == "1":
+            # One attempt of several (build_all.py --no-fallback): another runner tries
+            # next, so no warning yet — keep_previous warns once every attempt has failed.
+            print(f"UNREACH {out_rel}: {e}")
+            return UNREACHABLE
         return keep_previous(out_rel, previous, str(e))
     except carmall.FetchError as e:
         print(f"REFUSE  抓取失敗，保留上一版資料：{e}", file=sys.stderr)

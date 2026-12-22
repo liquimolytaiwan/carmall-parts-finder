@@ -17,6 +17,7 @@ import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import build_all  # noqa: E402
 import carmall  # noqa: E402
 import finder_build  # noqa: E402
 import freshness  # noqa: E402
@@ -253,6 +254,91 @@ class FreshnessTest(unittest.TestCase):
         self.write("pads", "not a date")
         o = freshness.outputs(["pads", "filters"], self.NOW)    # filters has no data.json at all
         self.assertEqual((o["too_old"], o["stale_hours"], o["last_success"]), ("true", "unknown", "不明"))
+
+
+class BuildAllTest(unittest.TestCase):
+    def test_worst(self):
+        self.assertEqual(build_all.worst([0, 0, 0]), 0)
+        self.assertEqual(build_all.worst([0, 4, 0]), 0)    # kept previous: freshness decides
+        self.assertEqual(build_all.worst([3, 0, 4]), 3)
+        self.assertEqual(build_all.worst([3, 1, 0]), 1)
+        self.assertEqual(build_all.worst([0, 2, 0]), 1)    # a crash is never "fine"
+
+    def test_keep_previous_then_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            saved = (freshness.ROOT, build_all.RESULT, os.environ.pop("GITHUB_STEP_SUMMARY", None))
+            freshness.ROOT, build_all.RESULT = tmp, os.path.join(tmp, "result.json")
+            try:
+                for f in ("filters", "pads"):            # tires has no previous data.json
+                    os.makedirs(os.path.join(tmp, f))
+                    with open(os.path.join(tmp, f, "data.json"), "w") as fh:
+                        json.dump(built("2026-12-21T04:00:00Z"), fh)
+                self.assertEqual(build_all.main(["--keep-previous", "down"]), 0)
+                with open(build_all.RESULT) as fh:
+                    self.assertEqual(json.load(fh), {"rc": 1, "stale": ["filters", "pads"]})
+                out.seek(0); out.truncate(0)
+                build_all.main(["--outputs"])
+                lines = out.getvalue().splitlines()
+            finally:
+                freshness.ROOT, build_all.RESULT = saved[0], saved[1]
+                if saved[2] is not None:
+                    os.environ["GITHUB_STEP_SUMMARY"] = saved[2]
+        self.assertIn("rc=1", lines)
+        self.assertIn("stale=true", lines)
+
+    def run_build(self, codes, previous=()):
+        """build_all --no-fallback with each build's exit code faked; -> (exit, calls, result)."""
+        calls, seq = [], list(codes)
+
+        def call(cmd, env):
+            calls.append((os.path.basename(cmd[1]), env.get("CARMALL_NO_FALLBACK")))
+            return seq.pop(0)
+        with tempfile.TemporaryDirectory() as tmp, \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            saved = (build_all.subprocess.call, build_all.RESULT, freshness.ROOT,
+                     os.environ.pop("GITHUB_STEP_SUMMARY", None))
+            build_all.subprocess.call, build_all.RESULT, freshness.ROOT = call, os.path.join(tmp, "r.json"), tmp
+            for f in previous:
+                os.makedirs(os.path.join(tmp, f))
+                with open(os.path.join(tmp, f, "data.json"), "w") as fh:
+                    json.dump(built("2026-12-21T04:00:00Z"), fh)
+            try:
+                rc = build_all.main(["--no-fallback"])
+                result = json.load(open(build_all.RESULT)) if os.path.exists(build_all.RESULT) else None
+            finally:
+                build_all.subprocess.call, build_all.RESULT, freshness.ROOT = saved[:3]
+                if saved[3] is not None:
+                    os.environ["GITHUB_STEP_SUMMARY"] = saved[3]
+        return rc, calls, result, out.getvalue()
+
+    def test_no_fallback_all_reached(self):
+        rc, calls, result, _ = self.run_build([0, 3, 0])
+        self.assertEqual(rc, 0)
+        self.assertEqual(result, {"rc": 3, "stale": []})
+        self.assertEqual([c[1] for c in calls], ["1", "1", "1"])
+
+    def test_no_fallback_unreachable_hands_over_at_once(self):
+        rc, calls, result, out = self.run_build([0, 4, 0])
+        self.assertEqual(rc, build_all.EXIT_UNREACHABLE)
+        self.assertEqual(len(calls), 2)                       # tires never started
+        self.assertIsNone(result)                             # nothing handed on
+        self.assertNotIn("::warning", out)
+
+    def test_no_fallback_unreachable_after_a_data_problem_finishes_red(self):
+        rc, calls, result, out = self.run_build([3, 4, 4], previous=("pads", "tires"))
+        self.assertEqual(rc, 0)
+        self.assertEqual(result, {"rc": 3, "stale": ["pads", "tires"]})
+        self.assertIn("::warning title=來令片", out)           # the warning the hand-over skipped
+        self.assertEqual(calls[2], ("build_tires.py", None))  # rest ran in fallback mode
+
+    def test_unreachable_after_a_data_problem_without_previous_refuses(self):
+        rc, _, result, _ = self.run_build([3, 4, 0])
+        self.assertEqual(result, {"rc": 1, "stale": []})
+
+    def test_bad_arguments(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(build_all.main(["--no-fallback", "x"]), 2)
 
 
 if __name__ == "__main__":
