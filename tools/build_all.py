@@ -68,7 +68,7 @@ def build(no_fallback: bool) -> int:
             if no_fallback and worst(codes) == 0:
                 # This runner can't reach CarMall; the rest would only burn time failing.
                 # Nothing is handed on, so the next attempt rebuilds every finder.
-                print(f"::notice::{b}: 這台 runner 連不上 CarMall，其餘查詢器這次不建了，換一台重抓")
+                print(f"{b}: unreachable from this runner; skipping the rest, next attempt rebuilds all")
                 return EXIT_UNREACHABLE
             if no_fallback:
                 # An earlier finder already refused or had PROBLEMs (exit 1/3). Handing this
