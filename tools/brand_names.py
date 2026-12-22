@@ -40,7 +40,13 @@ def key(name: str) -> str:
 _EXTRA = {key(k): v for k, v in EXTRA.items()}
 
 
-def ngk_names(fetch=carmall.get) -> dict[str, str] | None:
+def _get_github(url: str) -> str:
+    # GitHub Pages, not CarMall: its own short retry budget, so a slow github.io can't
+    # spend the CarMall retry budget the builds share (carmall.get).
+    return carmall.get(url, budget=30)
+
+
+def ngk_names(fetch=_get_github) -> dict[str, str] | None:
     """Brand key -> Taiwanese name from the plug finder, or None if it can't be read."""
     try:
         data = json.loads(fetch(NGK_DATA))
@@ -73,7 +79,7 @@ def resolve(names: list[str], ngk: dict[str, str] | None, previous: dict | None)
     return out, report
 
 
-def apply(data: dict, previous: dict | None, fetch=carmall.get) -> list[str]:
+def apply(data: dict, previous: dict | None, fetch=_get_github) -> list[str]:
     """Add brands[].tw to a freshly built data.json, keeping "name" as the first key."""
     names, report = resolve([b["name"] for b in data["brands"]], ngk_names(fetch), previous)
     data["brands"] = [dict({"name": b["name"], "tw": names[b["name"]]},

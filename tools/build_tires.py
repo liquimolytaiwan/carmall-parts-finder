@@ -30,13 +30,11 @@ dropped, and the bikes that only it listed drop with it (logged by name).
 from __future__ import annotations
 
 import datetime as dt
-import json
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import brand_names   # noqa: E402
 import carmall       # noqa: E402
 import finder_build  # noqa: E402
 import tables        # noqa: E402
@@ -295,6 +293,8 @@ def build(fetch=carmall.get, previous: dict | None = None):
     for s in sorted(summaries, key=lambda x: x["id"]):
         try:
             detail = carmall.product_detail(s, fetch=fetch)
+        except carmall.Unreachable as e:
+            finder_build.refuse_if_problems(report, e)
         except carmall.NotFound:
             gone.append(s.get("title") or str(s["id"]))
             gone_ids.add(s["id"])
@@ -439,29 +439,7 @@ def assemble(offers: list[dict], rows, report: list[str]) -> dict:
 
 
 def main() -> int:
-    out = os.path.join(finder_build.ROOT, OUT)
-    previous = None
-    if os.path.exists(out):
-        with open(out, encoding="utf-8") as f:
-            previous = json.load(f)
-    try:
-        data, code, report = build(previous=previous)
-    except carmall.FetchError as e:
-        print(f"REFUSE  抓取失敗，保留上一版資料：{e}", file=sys.stderr)
-        return 1
-    if data is not None:
-        # Display names only; never changes what gets published or the exit code.
-        report += brand_names.apply(data, previous)
-    for line in report:
-        print(line)
-    if data is not None:
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        tmp = out + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=1)
-        os.replace(tmp, out)
-        print(f"wrote {OUT}")
-    return code
+    return finder_build.run(OUT, lambda previous: build(previous=previous))
 
 
 if __name__ == "__main__":

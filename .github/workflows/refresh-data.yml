@@ -4,9 +4,18 @@ name: refresh-data
 # each finder's data.json. Same schedule as the wiper and spark-plug finders.
 #
 # build_*.py exit codes: 0 = published; 1 = refused (fetch failed or the result shrank too
-# much — previous data kept); 3 = published but some products/rows were skipped. A 3 still
-# commits (every other product's price/stock should update) and then fails the run, so the
-# failure email reaches a human; deploy-pages deploys on failure too and re-checks data.json.
+# much — previous data kept); 3 = published but some products/rows were skipped; 4 = CarMall
+# unreachable, previous data kept. A 3 still commits (every other product's price/stock
+# should update) and then fails the run, so the failure email reaches a human;
+# deploy-pages deploys on failure too and re-checks data.json.
+#
+# Since 2026-12-17 CarMall resets every connection from GitHub's AWS us-west-2 runners, for
+# the runner's whole life (Azure runners at the same hour are fine). So the builds run in
+# up to three fetch jobs, each on its own runner (fetch-attempt.yml): one that can't reach
+# CarMall exits 75 and the next job tries on another runner. Only if all three were
+# unreachable does the refresh job keep every finder's previous data.json: a green run with
+# a ::warning::. Once the kept data is more than 48 hours old the last step fails the run
+# (and emails). Same scheme as carmall-ngk-finder.
 
 on:
   schedule:
@@ -22,8 +31,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Up to three attempts, each its own job and so its own runner (see fetch-attempt.yml
+  # for why and for the exit-code contract). The number of jobs is the retry cap: no
+  # loop, no re-dispatch. Attempt 2 and 3 run only if the one before was unreachable.
+  # A build that refuses or skips products (exit 1/3) still counts as fetched: that
+  # outcome travels in tools/build-result.json and the refresh job commits, then goes red.
+  fetch-1:
+    uses: ./.github/workflows/fetch-attempt.yml
+    permissions:
+      contents: read
+    with:
+      attempt: 1
+      # Set command/paths here once; fetch-2 and fetch-3 reuse them via the YAML aliases.
+      # 60s of in-runner retries per attempt: a blocked runner stays blocked, so the next
+      # runner is the better retry.
+      command: &fetch-command CARMALL_RETRY_BUDGET=60 python tools/build_all.py --no-fallback
+      paths: &fetch-paths |
+        filters/data.json
+        pads/data.json
+        tires/data.json
+        tools/build-result.json
+  fetch-2:
+    needs: fetch-1
+    if: needs.fetch-1.outputs.result == 'unreachable'
+    uses: ./.github/workflows/fetch-attempt.yml
+    permissions:
+      contents: read
+    with:
+      attempt: 2
+      command: *fetch-command
+      paths: *fetch-paths
+  fetch-3:
+    needs: fetch-2
+    if: needs.fetch-2.outputs.result == 'unreachable'
+    uses: ./.github/workflows/fetch-attempt.yml
+    permissions:
+      contents: read
+    with:
+      attempt: 3
+      command: *fetch-command
+      paths: *fetch-paths
+
   refresh:
+    needs: [fetch-1, fetch-2, fetch-3]
+    # Skipped attempts are fine (an earlier one succeeded); a failed one is not.
+    if: >-
+      !cancelled() && needs.fetch-1.result == 'success'
+      && needs.fetch-2.result != 'failure' && needs.fetch-3.result != 'failure'
     runs-on: ubuntu-latest
+    env:
+      FETCHED: ${{ needs.fetch-1.outputs.result == 'ok' || needs.fetch-2.outputs.result == 'ok' || needs.fetch-3.outputs.result == 'ok' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -36,22 +93,28 @@ jobs:
           python tests/test_build_pads.py
           python tests/test_build_tires.py
           python tests/test_brand_names.py
+          python tests/test_unreachable.py
 
-      # Each finder builds independently: one brand's broken page must not stop the other
-      # finders' prices from updating. A refusal (1) leaves that finder's data.json as it was.
-      - name: Rebuild finder data
+      - name: Use the data one of the attempts fetched
+        if: env.FETCHED == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: fetched-data
+          path: .
+
+      - name: Keep the previous data (every attempt was unreachable)
+        # Only after three runners in a row could not reach CarMall. Leaves every
+        # data.json untouched and warns.
+        if: env.FETCHED != 'true'
+        run: python tools/build_all.py --keep-previous "3 runners in a row could not reach CarMall"
+
+      - name: Read the build result
         id: build
+        # rc / stale / too_old / last_success / stale_hours / max_hours / too_old_detail
         run: |
-          worst=0
-          for b in filters pads tires; do
-            set +e
-            python "tools/build_$b.py"
-            rc=$?
-            set -e
-            echo "build_$b exit $rc"
-            if [ $rc -ne 0 ] && [ $rc -ne 3 ]; then worst=1; elif [ $rc -eq 3 ] && [ $worst -eq 0 ]; then worst=3; fi
-          done
-          echo "rc=$worst" >> "$GITHUB_OUTPUT"
+          python tools/build_all.py --outputs > outputs.txt
+          cat outputs.txt
+          cat outputs.txt >> "$GITHUB_OUTPUT"
 
       - name: Commit and push
         run: |
@@ -80,5 +143,17 @@ jobs:
       - name: Fail if a build refused or skipped something
         if: steps.build.outputs.rc != '0'
         run: |
-          echo "::error::A finder build refused to publish or had PROBLEM/CARRIED lines — see the 'Rebuild finder data' log."
+          echo "::error::A finder build refused to publish or had PROBLEM/CARRIED lines — see the fetch job's log."
+          exit 1
+
+      - name: Fail if prices have been stale too long
+        # Runs after the push on purpose: every finder that could be fetched is already on
+        # main, but a red run is the only thing that emails someone. deploy-pages still
+        # deploys after a red refresh, so nothing that was fetched waits for the next run.
+        if: ${{ !cancelled() && steps.build.outputs.too_old == 'true' }}
+        env:
+          DETAIL: ${{ steps.build.outputs.too_old_detail }}
+          MAX: ${{ steps.build.outputs.max_hours }}
+        run: |
+          echo "::error title=價格庫存太久沒更新::連不上 CarMall，這些查詢器的價格庫存已超過 ${MAX} 小時沒更新（最後一次更新）：${DETAIL}。"
           exit 1
