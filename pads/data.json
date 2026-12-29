@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T12:43:14Z",
+ "generated": "2026-12-29T04:10:02Z",
  "source": "CarMall NISSIN 來令片商品頁之適用車款表",
  "category_url": "https://www.carmall.com.tw/categories/brandlist/nissin",
  "stats": {
@@ -428,6 +428,17 @@
      ]
     },
     {
+     "name": "SCRAMBLER FULL THROTTLE",
+     "fits": [
+      {
+       "sku": "HA-A0660",
+       "years": [
+        "2015-2019"
+       ]
+      }
+     ]
+    },
+    {
      "name": "SCRAMBLER ICON",
      "fits": [
       {
@@ -450,18 +461,7 @@
      ]
     },
     {
-     "name": "SCRANBLER FULL THROTTLE",
-     "fits": [
-      {
-       "sku": "HA-A0660",
-       "years": [
-        "2015-2019"
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SCRANBLER URBAN ENDURO 800",
+     "name": "SCRAMBLER URBAN ENDURO 800",
      "fits": [
       {
        "sku": "HA-A0660",
@@ -1964,7 +1964,7 @@
      ]
     },
     {
-     "name": "XJ6 DEVERSION / ABS",
+     "name": "XJ6 DIVERSION / ABS",
      "fits": [
       {
        "sku": "HA-A0041",
@@ -1975,7 +1975,7 @@
      ]
     },
     {
-     "name": "XJ6 DEVERSION F",
+     "name": "XJ6 DIVERSION F",
      "fits": [
       {
        "sku": "HA-A0041",
@@ -1989,7 +1989,7 @@
      ]
     },
     {
-     "name": "XJ6 DEVERSION F ABS",
+     "name": "XJ6 DIVERSION F ABS",
      "fits": [
       {
        "sku": "HA-A0041",
